@@ -144,7 +144,6 @@ class RefinementConfig:
 class AblationConfig:
     name: str
     description: str
-    # Which checkpoint the row starts from (or is evaluated as)
     source: str = "distilled"   # tuned_teacher | base_teacher | distilled | distilled_base_teacher | base_student
     method: str = "refine"      # none | refine | gkd
     overrides: Dict[str, Any] = field(default_factory=dict)  # applied to RefinementConfig
@@ -159,27 +158,26 @@ _R2 = dict(_R1, use_reward_weighting=True, reward_type="task_accuracy")
 _R3 = dict(_R2, reward_type="teacher_agreement")
 _R4 = dict(_R3, rank_allocation="degradation")
 
-# Single-factor ladder: each R-row adds exactly one component to the row before it.
-# Every refinement row uses the same layers, rank budget, steps and seeds.
+
 ABLATION_CONFIGS = [
-    # AblationConfig("A0_tuned_teacher", "QLoRA-tuned teacher, evaluated directly",
-    #                source="tuned_teacher", method="none"),
-    # AblationConfig("A0b_base_teacher", "Untuned base teacher, evaluated directly",
-    #                source="base_teacher", method="none"),
-    # AblationConfig("A1_distill_only", "Phase-2 student distilled from the tuned teacher",
-    #                source="distilled", method="none"),
-    # AblationConfig("A1b_distill_from_base_teacher", "Phase-2 student distilled from the untuned teacher",
-    #                source="distilled_base_teacher", method="none"),
-    # AblationConfig("B1_student_sft", "Base student, LoRA SFT only (no teacher at any point), epoch- and budget-matched",
-    #                source="base_student", overrides=_R0, match_pipeline_epochs=True),
-    # AblationConfig("R0_distill_plus_sft", "Distilled student + Phase-3 CE only (extra-training control)",
-    #                overrides=_R0),
-    # AblationConfig("R1_kd_guidance", "R0 + teacher KD guidance", overrides=_R1),
-    # AblationConfig("R2_reward_accuracy", "R1 + reward-weighted likelihood, task-accuracy reward", overrides=_R2),
-    # AblationConfig("R3_reward_agreement", "R2 with agreement + KL-penalty reward terms", overrides=_R3),
-    # AblationConfig("R4_degradation_ranks", "R3 + degradation-based rank allocation (same budget)", overrides=_R4),
-    # AblationConfig("R4r_random_ranks", "R3 + random rank allocation (same budget)",
-    #               overrides=dict(_R3, rank_allocation="random")),
+    AblationConfig("A0_tuned_teacher", "QLoRA-tuned teacher, evaluated directly",
+                   source="tuned_teacher", method="none"),
+    AblationConfig("A0b_base_teacher", "Untuned base teacher, evaluated directly",
+                   source="base_teacher", method="none"),
+    AblationConfig("A1_distill_only", "Phase-2 student distilled from the tuned teacher",
+                   source="distilled", method="none"),
+    AblationConfig("A1b_distill_from_base_teacher", "Phase-2 student distilled from the untuned teacher",
+                   source="distilled_base_teacher", method="none"),
+    AblationConfig("B1_student_sft", "Base student, LoRA SFT only (no teacher at any point), epoch- and budget-matched",
+                   source="base_student", overrides=_R0, match_pipeline_epochs=True),
+    AblationConfig("R0_distill_plus_sft", "Distilled student + Phase-3 CE only (extra-training control)",
+                   overrides=_R0),
+    AblationConfig("R1_kd_guidance", "R0 + teacher KD guidance", overrides=_R1),
+    AblationConfig("R2_reward_accuracy", "R1 + reward-weighted likelihood, task-accuracy reward", overrides=_R2),
+    AblationConfig("R3_reward_agreement", "R2 with agreement + KL-penalty reward terms", overrides=_R3),
+    AblationConfig("R4_degradation_ranks", "R3 + degradation-based rank allocation (same budget)", overrides=_R4),
+    AblationConfig("R4r_random_ranks", "R3 + random rank allocation (same budget)",
+                  overrides=dict(_R3, rank_allocation="random")),
     AblationConfig("C_adalora", "R3 with AdaLoRA importance-based allocation (same final budget)",
                   overrides=dict(_R3, rank_allocation="adalora")),
     AblationConfig("C_ted_lite", "R1 + TED-style learned per-layer hidden-state alignment",
